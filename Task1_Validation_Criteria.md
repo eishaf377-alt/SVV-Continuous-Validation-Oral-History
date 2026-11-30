@@ -1,0 +1,15 @@
+# Task 1: Define Software Quality Validation Criteria
+
+Measurable software quality validation criteria defined for the **Digital Oral History Archive**:
+
+| Quality attribute | Validation criterion | Expected result |
+| :--- | :--- | :--- |
+| Functional correctness (Publication Permission Enforcement) | Verify that an interview record cannot transition to PUBLISHED status unless explicit, active interviewee publication permission (interviewee_consent = true and a valid consent record) is present in the database. | Any attempt to publish an interview without verified interviewee permission is rejected (403 Forbidden / 422 Unprocessable Entity), and the interview remains in DRAFT or UNPUBLISHED status. |
+| Security (Private Record Access Control) | Verify that all public search queries, filters, and direct public record endpoints strictly exclude interviews marked as PRIVATE, RESTRICTED, or PENDING_APPROVAL. | Public search and browse endpoints return 0 private or unapproved interviews; direct public access attempts to a private interview ID are denied (403 Forbidden or 404 Not Found). |
+| Functional correctness (Mandatory Metadata Completeness) | Verify that interview creation and submission enforce all mandatory metadata fields (interviewee_name, interview_date, interviewer_id, audio_file_uri, duration_seconds, and consent_status) before saving. | Submitting an interview with any missing, null, or blank mandatory field fails validation (400 Bad Request), prevents database insertion, and returns field-specific validation errors. |
+| Performance (Large-Scale Search Latency) | Measure query response time for public keyword and filter searches across a seeded dataset of at least 10,000 interview records under 50 concurrent virtual users. | The 95th percentile (p95) search response time completes within 500 ms, average response time is within 250 ms, and the HTTP error rate is 0%. |
+| Reliability (Regression Stability) | Execute the complete automated unit, integration, and API regression test suite across all core archive workflows (ingestion, permission management, search indexing, publishing) on every CI commit. | 100% of critical regression test cases execute and pass without unhandled exceptions, deadlocks, or breaking changes to existing functionality. |
+| Maintainability (Code Quality & Coverage) | Check code style/lint rules, static analysis warnings, and unit/integration test coverage on all newly added or modified source modules during CI execution. | Static analysis reports 0 blocker/critical defects, code conforms 100% to style rules, and test coverage is at least 80%. |
+| Usability (Clear Validation Error Feedback) | Verify that when an administrator submits incomplete metadata or attempts an unauthorized publication, the system returns clear, actionable error messages identifying the exact issue. | Error responses return structured, human-readable messages specifying the missing field(s) or missing consent requirement rather than generic 500 server errors. |
+```[cite: 1]
+
